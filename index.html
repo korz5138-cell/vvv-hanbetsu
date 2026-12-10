@@ -175,6 +175,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .zt2{height:14px;background:#e9edf2;border-radius:2px;overflow:hidden}.zt2 i{display:block;height:100%;background:#9ec2ea}
 .zn2{text-align:right;font-weight:900}.zp{text-align:right;color:var(--sub)}
 .bk{padding:12px}
+.diag{font-size:12px;color:var(--sub);background:#f3f4f6;border-radius:8px;padding:6px 8px;margin-bottom:8px;line-height:1.5;word-break:break-all}
 .bks{font-size:13px;font-weight:700;color:#166534;margin-bottom:8px}
 .bkb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .bkb button,.bkf{display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;border:2px solid var(--nav);background:#fff;font-weight:900;font-size:14px;cursor:pointer}
@@ -362,7 +363,8 @@ async function initCloud(){
     if(cDirty.size)queueCloud();
   }catch(e){setCS('☁ 接続できませんでした'+eMsg(e))}
 }
-const save=()=>{const T=cur();if(T){T.u=Date.now();cDirty.add(T.id)}saveLocal();queueCloud()};
+const saveLocal0=saveLocal;
+const save=()=>{st.ls=Date.now();const T=cur();if(T){T.u=Date.now();cDirty.add(T.id)}saveLocal();queueCloud()};
 const cur=()=>st.list.find(t=>t.id===st.cur)||st.list[0];
 const fdate=t=>{const d=new Date(t.c||t.u||Date.now());return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const tlabel=t=>t.name||('無題 '+fdate(t));
@@ -590,6 +592,7 @@ function renderJ(){
   <button class="cp" id="copy" type="button">結果をテキストでコピー</button>
   <div class="card" style="margin-top:12px"><h2>バックアップ</h2><div class="bk">
    <p class="note" style="margin:0 0 8px">記録はこの端末に自動で保存されます。機種変更やブラウザのデータ削除に備えて、ときどき「ファイルに書き出す」か「テキストでコピー」でバックアップしてください。別のスマホへは「貼り付けて復元」で移せます。</p>
+   <div class="diag" id="diag"></div>
    <div class="bks" id="bkst">${esc(document.getElementById('cs')?document.getElementById('cs').textContent:'')}</div>
    ${true?'':`<button type="button" class="bkgo" id="cloudon" style="background:#1e2533">${st.cloudOn?'クラウドに再接続する':'クラウド保存を使う（Claudeログインが必要）'}</button>`}
    <div class="bkb"><button type="button" id="bkdl">ファイルに書き出す</button><button type="button" id="bkcp">テキストでコピー</button></div>
@@ -601,7 +604,12 @@ function renderJ(){
   </div>`;
 }
 
-function renderAll(){renderHead();if(st.tab==='j')renderJ();else renderN()}
+async function fillDiag(){const el=document.getElementById('diag');if(!el)return;let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  let saved='なし',n=0,ls='';try{const o=JSON.parse(raw||'null');if(o&&o.list){n=o.list.length;saved=o.list.reduce((a,t)=>a+t.normal.length+t.rounds.length,0)+'件';ls=o.ls?new Date(o.ls).toLocaleString('ja-JP'):''}}catch(e){}
+  let per='不明';try{if(navigator.storage&&navigator.storage.persisted)per=(await navigator.storage.persisted())?'許可':'未許可'}catch(e){}
+  const mode=(window.navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'ホーム画面アプリ':'ブラウザ';
+  el.textContent=`保存診断：端末内の記録 ${n}台・${saved}／最終保存 ${ls||'—'}／開き方 ${mode}／永続保存 ${per}／${location.host}`}
+function renderAll(){renderHead();if(st.tab==='j'){renderJ();fillDiag()}else renderN()}
 
 /* ---------- 入力シート ---------- */
 let sh=null;
