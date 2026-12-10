@@ -863,7 +863,8 @@ function copyText(){
   try{navigator.clipboard.writeText(txt).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'))}catch(e){toast('コピーできませんでした')}
 }
 renderAll();
-setCS('この端末に保存');
+{let ok=false;try{localStorage.setItem('vvv-test','1');ok=localStorage.getItem('vvv-test')==='1';localStorage.removeItem('vvv-test')}catch(e){}
+ if(ok)setCS('この端末に保存',true);else{setCS('⚠ この端末では記録を保存できない設定です');const c=document.getElementById('cs');if(c)c.style.color='#fca5a5';toast('この端末の設定で記録が保存できません。Safariの設定を確認してください')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 {let tk=false;window.addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{$('totop').classList.toggle('on',window.scrollY>160);tk=false})},{passive:true})}
 $('totop').addEventListener('click',()=>{try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}});
